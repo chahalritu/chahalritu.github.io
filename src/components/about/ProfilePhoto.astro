@@ -1,0 +1,41 @@
+---
+import { site } from '@config/site';
+import { withBase } from '@utils/base';
+
+interface Props {
+  src?: string;
+  alt?: string;
+  caption?: string;
+  align?: 'left' | 'right';
+  circular?: boolean;
+}
+
+const {
+  src = site.author.avatar,
+  alt = site.author.name,
+  caption,
+  align = 'right',
+  circular = false,
+} = Astro.props;
+
+const imgSrc = withBase(src);
+const imgClass = circular ? 'img-fluid z-depth-1 rounded-circle' : 'img-fluid z-depth-1 rounded';
+---
+
+<div class={`profile float-${align}`}>
+  {
+    src && (
+      <img
+        src={imgSrc}
+        alt={alt}
+        loading="eager"
+        fetchpriority="high"
+        width="200"
+        height="200"
+        class={imgClass}
+      />
+    )
+  }
+  {caption && <p class="more-info">{caption}</p>}
+  {site.author.moreInfo && <div class="more-info" set:html={site.author.moreInfo} />}
+</div>

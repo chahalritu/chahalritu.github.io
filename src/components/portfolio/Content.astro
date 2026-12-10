@@ -1,0 +1,53 @@
+---
+import VideoEmbed from '@components/VideoEmbed.astro';
+import { site } from '@config/site';
+import { withBase } from '@utils/base';
+import type { CollectionEntry } from 'astro:content';
+
+type Props = Pick<CollectionEntry<'publications'>['data'], 'blocks' | 'references'>;
+
+const { blocks, references } = Astro.props;
+---
+
+{
+  site.features.portfolioBlocks &&
+    blocks.map((block) => {
+      switch (block.type) {
+        case 'heading':
+          return <h2>{block.text}</h2>;
+        case 'text':
+          return <p class="whitespace-pre-line">{block.text}</p>;
+        case 'photo':
+          return (
+            <figure>
+              <img src={withBase(block.src)} alt={block.alt} loading="lazy" />
+              {block.caption && <figcaption>{block.caption}</figcaption>}
+            </figure>
+          );
+        case 'video':
+          return (
+            <VideoEmbed
+              src={block.src}
+              title={block.title}
+              caption={block.caption}
+              captions={block.captions}
+              showLink
+            />
+          );
+      }
+    })
+}
+{
+  references.length > 0 && (
+    <section class="mt-6" aria-label="References">
+      <h2>References</h2>
+      <ul>
+        {references.map(({ label, url }) => (
+          <li>
+            <a href={url}>{label}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

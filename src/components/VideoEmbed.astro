@@ -1,0 +1,115 @@
+---
+import { withBase } from '@utils/base';
+import { resolveVideo } from '@utils/portfolio-video';
+
+/**
+ * VideoEmbed component — responsive video embed for YouTube, Vimeo, or direct MP4.
+ *
+ * Usage in MDX:
+ *   import VideoEmbed from '@components/VideoEmbed.astro';
+ *   <VideoEmbed src="https://www.youtube.com/watch?v=dQw4w9WgXcQ" />
+ *   <VideoEmbed src="https://vimeo.com/123456789" title="My Video" />
+ *   <VideoEmbed src="/assets/video/demo.mp4" />
+ */
+
+interface Props {
+  /** YouTube URL, Vimeo URL, or direct video file path */
+  src: string;
+  /** Accessible title for iframe / video element */
+  title?: string;
+  /** Optional caption shown below the embed */
+  caption?: string;
+  captions?: string;
+  showLink?: boolean;
+  /** Aspect ratio (default: '16/9') */
+  aspect?: '16/9' | '4/3' | '1/1' | '9/16';
+}
+
+const { src, title = 'Video', caption, captions, showLink = false, aspect = '16/9' } = Astro.props;
+const embed = resolveVideo(src);
+
+// Padding-bottom for aspect ratios
+const aspectPad: Record<string, string> = {
+  '16/9': '56.25%',
+  '4/3': '75%',
+  '1/1': '100%',
+  '9/16': '177.78%',
+};
+const pad = aspectPad[aspect] ?? '56.25%';
+---
+
+<figure class="video-figure">
+  {
+    embed.kind !== 'link' && (
+      <div class="video-wrapper" style={`padding-bottom: ${pad};`}>
+        {embed.kind === 'file' ? (
+          <video controls playsinline preload="metadata" aria-label={title} class="video-el">
+            <source src={withBase(embed.url)} />
+            {captions && (
+              <track
+                kind="captions"
+                src={withBase(captions)}
+                srclang="en"
+                label="English"
+                default
+              />
+            )}
+            Your browser does not support video playback.
+            <a href={withBase(embed.url)} download>
+              Download video
+            </a>
+          </video>
+        ) : (
+          <iframe
+            src={withBase(embed.url)}
+            title={title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+            loading="lazy"
+          />
+        )}
+      </div>
+    )
+  }
+  {
+    (caption || showLink || embed.kind === 'link') && (
+      <figcaption class="video-caption">
+        {caption && <span>{caption} </span>}
+        {(showLink || embed.kind === 'link') && <a href={withBase(src)}>{title}</a>}
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .video-figure {
+    margin: 1.5rem 0;
+  }
+
+  .video-wrapper {
+    position: relative;
+    width: 100%;
+    height: 0;
+    overflow: hidden;
+    border-radius: 4px;
+    background: #000;
+  }
+
+  .video-wrapper iframe,
+  .video-wrapper .video-el {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .video-caption {
+    font-size: 0.8rem;
+    color: var(--global-text-color-light);
+    margin-top: 0.5rem;
+    text-align: center;
+    font-style: italic;
+  }
+</style>

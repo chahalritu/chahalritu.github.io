@@ -1,0 +1,10 @@
+{
+  "draft": true,
+  "title": "Example engineering project",
+  "description": "Describe what you built, your role, and the result.",
+  "blocks": [
+    { "type": "heading", "text": "Approach" },
+    { "type": "text", "text": "Explain the problem and how you evaluated your solution." }
+  ],
+  "references": []
+}
