@@ -15,14 +15,16 @@ jobs:
     name: Type-check, lint, test, build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-
-      - name: Enable Corepack
-        run: corepack enable
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v5
         with:
-          node-version: '24'
+          node-version: 24
+          package-manager-cache: false
+          package-manager-cache: false
+
+      - name: Enable Corepack
+        run: corepack enable
 
       - name: Install dependencies
         run: yarn install --immutable
